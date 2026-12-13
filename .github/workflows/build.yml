@@ -5,8 +5,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Unzip project if uploaded as zip
-        run: if [ -f RedmiTool.zip ]; then unzip -o RedmiTool.zip; fi
+      - name: Unzip the newest uploaded zip
+        run: |
+          best=""; top=0
+          for z in *.zip; do
+            v=$(unzip -p "$z" app/build.gradle 2>/dev/null | awk '/versionCode/{print $2; exit}')
+            if [ "${v:-0}" -gt "$top" ]; then top=$v; best="$z"; fi
+          done
+          echo "Building version $top from $best"
+          [ -z "$best" ] || unzip -o "$best"
       - name: Use Google mirror for Maven Central
         run: |
           M="maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }"
@@ -20,4 +27,3 @@ jobs:
         with:
           name: RedmiTool-apk
           path: app/build/outputs/apk/debug/*.apk
-run: if [ -f RedmiTool-v4.zip ]; then unzip -o RedmiTool-v4.zip; fi
