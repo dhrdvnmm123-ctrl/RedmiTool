@@ -20,3 +20,4 @@ jobs:
         with:
           name: RedmiTool-apk
           path: app/build/outputs/apk/debug/*.apk
+run: if [ -f RedmiTool-v4.zip ]; then unzip -o RedmiTool-v4.zip; fi
