@@ -7,6 +7,10 @@ jobs:
       - uses: actions/checkout@v4
       - name: Unzip project if uploaded as zip
         run: if [ -f RedmiTool.zip ]; then unzip -o RedmiTool.zip; fi
+      - name: Use Google mirror for Maven Central
+        run: |
+          M="maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }"
+          printf '%s\n' "pluginManagement { repositories { google(); $M; gradlePluginPortal() } }" "dependencyResolutionManagement { repositories { google(); $M } }" "rootProject.name = 'RedmiTool'" "include ':app', ':xposed-stubs'" > settings.gradle
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
