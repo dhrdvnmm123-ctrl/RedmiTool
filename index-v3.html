@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#04060c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Joyose Ultra Engine v3.0 • Redmi 14C (Isolated)</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=SF+Pro+Display:wght@300;400;500;600;700&display=swap');
+
+    :root {
+      --bg-deep: #04060c;
+      --glass-surface: linear-gradient(145deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.04) 100%);
+      --glass-border: rgba(255, 255, 255, 0.22);
+      --glass-highlight: rgba(255, 255, 255, 0.48);
+      --accent-blue: #0A84FF;
+      --accent-cyan: #5AC8FA;
+      --accent-purple: #BF5AF2;
+      --accent-red: #FF453A;
+      --accent-orange: #FF9F0A;
+      --accent-green: #30D158;
+      --text-main: #FFFFFF;
+      --text-sub: rgba(235, 235, 245, 0.68);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Arabic", "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: var(--bg-deep);
+      color: var(--text-main);
+      overflow-x: hidden;
+      padding: 18px 14px 110px;
+      position: relative;
+    }
+
+    .liquid-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      background: radial-gradient(circle at 18% 12%, #0e1e47 0%, #04060c 62%);
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(85px);
+      opacity: 0.55;
+      animation: floatOrb 16s infinite alternate ease-in-out;
+    }
+
+    .orb-1 { width: 360px; height: 360px; background: linear-gradient(135deg, #0A84FF, #5AC8FA); top: -90px; right: -70px; }
+    .orb-2 { width: 320px; height: 320px; background: linear-gradient(135deg, #BF5AF2, #5E5CE6); bottom: 60px; left: -90px; animation-delay: -6s; }
+    .orb-3 { width: 240px; height: 240px; background: linear-gradient(135deg, #FF375F, #FF9F0A); top: 48%; right: 18%; opacity: 0.24; animation-delay: -10s; }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(38px, -48px) scale(1.16); }
+    }
+
+    .container {
+      max-width: 500px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .glass-card {
+      background: var(--glass-surface);
+      backdrop-filter: blur(38px) saturate(195%);
+      -webkit-backdrop-filter: blur(38px) saturate(195%);
+      border-radius: 30px;
+      border: 1px solid var(--glass-border);
+      box-shadow:
+        0 22px 44px rgba(0, 0, 0, 0.48),
+        inset 0 1px 1px var(--glass-highlight),
+        inset 0 -1px 1px rgba(255, 255, 255, 0.08);
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .glass-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 48%;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.09) 0%, transparent 100%);
+      pointer-events: none;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 4px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 14px; }
+
+    .app-icon {
+      width: 54px; height: 54px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(10, 132, 255, 0.95), rgba(191, 90, 242, 0.95));
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 10px 26px rgba(10, 132, 255, 0.42), inset 0 1px 2px rgba(255,255,255,0.65);
+    }
+
+    .brand-text h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
+    .brand-text p { font-size: 12.5px; color: var(--text-sub); font-weight: 500; margin-top: 2px; }
+
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 7px 13px; border-radius: 999px;
+      background: rgba(48, 209, 88, 0.16);
+      border: 1px solid rgba(48, 209, 88, 0.42);
+      font-size: 12px; font-weight: 600; color: var(--accent-green);
+    }
+
+    .status-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--accent-green);
+      box-shadow: 0 0 10px var(--accent-green);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.85); } }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: rgba(0, 0, 0, 0.32);
+      padding: 5px;
+      border-radius: 22px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-sub);
+      padding: 10px 6px;
+      border-radius: 17px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.08));
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28), inset 0 1px 1px rgba(255,255,255,0.4);
+    }
+
+    .tab-panel { display: none; flex-direction: column; gap: 16px; }
+    .tab-panel.active { display: flex; }
+
+    .engine-badges {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    }
+
+    .badge-box {
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 20px;
+      padding: 12px 14px;
+      display: flex; align-items: center; gap: 10px;
+    }
+
+    .badge-icon {
+      width: 34px; height: 34px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .badge-info span { display: block; font-size: 11px; color: var(--text-sub); }
+    .badge-info strong { font-size: 12.5px; font-weight: 600; color: #fff; }
+
+    .section-title {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 14.5px; font-weight: 600;
+      margin-bottom: 14px; color: rgba(255, 255, 255, 0.96);
+    }
+    .section-title svg { width: 19px; height: 19px; color: var(--accent-cyan); }
+
+    .fps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+
+    .fps-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 22px;
+      padding: 15px 8px;
+      color: #fff; cursor: pointer;
+      transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+    }
+    .fps-btn:active { transform: scale(0.95); }
+    .fps-btn .num { font-size: 26px; font-weight: 700; line-height: 1; }
+    .fps-btn .label { font-size: 11px; color: var(--text-sub); font-weight: 500; }
+
+    .fps-btn.active {
+      background: linear-gradient(145deg, rgba(10, 132, 255, 0.88), rgba(90, 200, 250, 0.58));
+      border-color: rgba(255, 255, 255, 0.65);
+      box-shadow: 0 10px 24px rgba(10, 132, 255, 0.42), inset 0 1px 1px rgba(255,255,255,0.7);
+    }
+    .fps-btn.active .label { color: #fff; }
+
+    .fps-btn.active-120 {
+      background: linear-gradient(145deg, rgba(191, 90, 242, 0.92), rgba(255, 69, 58, 0.78));
+      border-color: rgba(255, 255, 255, 0.78);
+      box-shadow: 0 10px 28px rgba(255, 69, 58, 0.45), inset 0 1px 2px rgba(255,255,255,0.72);
+    }
+
+    .thermal-warning {
+      margin-top: 14px;
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 12px 14px; border-radius: 18px;
+      background: rgba(255, 159, 10, 0.14);
+      border: 1px solid rgba(255, 159, 10, 0.38);
+      font-size: 12px; line-height: 1.5; color: #FFD60A;
+    }
+    .thermal-warning svg { width: 18px; height: 18px; flex-shrink: 0; margin-top: 2px; }
+
+    .control-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 13px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .control-row:last-child { border-bottom: none; padding-bottom: 2px; }
+
+    .control-info { display: flex; align-items: center; gap: 12px; padding-left: 8px; }
+    .icon-circle {
+      width: 40px; height: 40px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      flex-shrink: 0;
+    }
+    .control-text h3 { font-size: 13.5px; font-weight: 600; }
+    .control-text p { font-size: 11px; color: var(--text-sub); margin-top: 2px; }
+
+    .ios-switch { position: relative; width: 52px; height: 30px; flex-shrink: 0; }
+    .ios-switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; cursor: pointer; inset: 0;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 34px; transition: 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .slider::before {
+      content: ""; position: absolute; height: 22px; width: 22px;
+      left: 3px; bottom: 3px; background: #fff; border-radius: 50%;
+      transition: 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+    }
+    input:checked + .slider { background: linear-gradient(135deg, #30D158, #0A84FF); border-color: rgba(255,255,255,0.5); }
+    input:checked + .slider.danger { background: linear-gradient(135deg, #FF453A, #FF9F0A); }
+    input:checked + .slider::before { transform: translateX(22px); }
+
+    .overclock-btn {
+      width: 100%; margin-top: 10px; padding: 15px;
+      border-radius: 22px; border: 1px solid rgba(255, 255, 255, 0.35);
+      background: linear-gradient(135deg, rgba(255, 69, 58, 0.88), rgba(191, 90, 242, 0.88));
+      color: #fff; font-size: 14.5px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      cursor: pointer;
+      box-shadow: 0 12px 30px rgba(255, 69, 58, 0.36), inset 0 1px 2px rgba(255,255,255,0.6);
+      transition: all 0.25s ease;
+    }
+    .overclock-btn.active {
+      background: linear-gradient(135deg, rgba(48, 209, 88, 0.9), rgba(10, 132, 255, 0.9));
+      box-shadow: 0 12px 30px rgba(48, 209, 88, 0.35);
+    }
+    .overclock-btn:active { transform: scale(0.97); }
+
+    .input-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    .input-group label { font-size: 12px; color: var(--text-sub); font-weight: 500; }
+    .glass-input {
+      background: rgba(0, 0, 0, 0.38);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 14px;
+      padding: 11px 14px;
+      color: #fff; font-size: 13px;
+      outline: none; direction: ltr; text-align: left;
+    }
+    .glass-input:focus { border-color: var(--accent-cyan); }
+
+    .code-box {
+      background: rgba(0, 0, 0, 0.48);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 20px;
+      padding: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px; line-height: 1.62; color: #5AC8FA;
+      direction: ltr; text-align: left;
+      overflow-x: auto; max-height: 220px; white-space: pre;
+    }
+
+    .action-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    .action-buttons.three { grid-template-columns: 1fr 1fr 1fr; }
+
+    .secondary-btn {
+      padding: 12px 10px; border-radius: 16px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #fff; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
+      transition: 0.2s;
+    }
+    .secondary-btn:active { transform: scale(0.96); }
+    .secondary-btn.primary {
+      background: linear-gradient(135deg, rgba(10, 132, 255, 0.78), rgba(90, 200, 250, 0.55));
+      border-color: rgba(255, 255, 255, 0.45);
+    }
+
+    .toast {
+      position: fixed; bottom: 24px; left: 50%;
+      transform: translateX(-50%) translateY(110px);
+      background: rgba(18, 22, 36, 0.9);
+      backdrop-filter: blur(26px); -webkit-backdrop-filter: blur(26px);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #fff; padding: 12px 22px; border-radius: 999px;
+      font-size: 13px; font-weight: 600;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.52);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 100; white-space: nowrap;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+
+  <div class="liquid-bg">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <div class="container">
+    <div class="header">
+      <div class="brand">
+        <div class="app-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Joyose Ultra Engine v3.0</h1>
+          <p>Redmi 14C • Root + Vector (Isolated)</p>
+        </div>
+      </div>
+      <div class="status-pill">
+        <span class="status-dot"></span>
+        <span>معزول 100%</span>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('engine', this)">المحرك والأداء</button>
+      <button class="tab-btn" onclick="switchTab('script', this)">سكريبت الروت</button>
+      <button class="tab-btn" onclick="switchTab('github', this)">نشر معزول GitHub</button>
+    </div>
+
+    <div class="tab-panel active" id="panel-engine">
+      <div class="engine-badges">
+        <div class="badge-box">
+          <div class="badge-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#30D158" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+          </div>
+          <div class="badge-info">
+            <span>صلاحية النظام</span>
+            <strong>Root (SU) حقيقي</strong>
+          </div>
+        </div>
+        <div class="badge-box">
+          <div class="badge-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5AC8FA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 2 7 12 12 22 7 12 2"/>
+              <polyline points="2 17 12 22 22 17"/>
+              <polyline points="2 12 12 17 22 12"/>
+            </svg>
+          </div>
+          <div class="badge-info">
+            <span>التكامل</span>
+            <strong>Vector + Joyose</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card">
+        <div class="section-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
+            <line x1="8" y1="21" x2="16" y2="21"/>
+            <line x1="12" y1="17" x2="12" y2="21"/>
+          </svg>
+          <span>تثبيت معدل الإطارات (دمج Joyose 100%)</span>
+        </div>
+
+        <div class="fps-grid">
+          <button class="fps-btn" id="fps-30" onclick="selectFPS(30)">
+            <span class="num">30</span>
+            <span class="label">تثبيت كامل</span>
+          </button>
+          <button class="fps-btn" id="fps-60" onclick="selectFPS(60)">
+            <span class="num">60</span>
+            <span class="label">تثبيت كامل</span>
+          </button>
+          <button class="fps-btn active active-120" id="fps-120" onclick="selectFPS(120)">
+            <span class="num">120</span>
+            <span class="label">فرض 100%</span>
+          </button>
+        </div>
+
+        <div class="thermal-warning">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+            <line x1="12" y1="9" x2="12" y2="13"/>
+            <line x1="12" y1="17" x2="12.01" y2="17"/>
+          </svg>
+          <span><strong>تحذير:</strong> فرض تثبيت 120 فريم بنسبة 100% وإزالة حدود الحرارة قد يؤدي إلى ارتفاع ملحوظ في درجة حرارة الجهاز واستهلاك البطارية.</span>
+        </div>
+      </div>
+
+      <div class="glass-card">
+        <div class="section-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="4" width="16" height="16" rx="2" ry="2"/>
+            <rect x="9" y="9" width="6" height="6"/>
+            <line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/>
+            <line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/>
+          </svg>
+          <span>تحكم النوى والحرارة (Joyose Core)</span>
+        </div>
+
+        <div class="control-row">
+          <div class="control-info">
+            <div class="icon-circle">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FF453A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/>
+              </svg>
+            </div>
+            <div class="control-text">
+              <h3>إزالة حدود الحرارة (Thermal Unlock)</h3>
+              <p>إيقاف mi_thermald و thermal-engine عبر الروت</p>
+            </div>
+          </div>
+          <label class="ios-switch">
+            <input type="checkbox" id="toggle-thermal" checked onchange="saveAndRebuild()">
+            <span class="slider danger"></span>
+          </label>
+        </div>
+
+        <div class="control-row">
+          <div class="control-info">
+            <div class="icon-circle">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5AC8FA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <polyline points="12 6 12 12 16 14"/>
+              </svg>
+            </div>
+            <div class="control-text">
+              <h3>حقن قرارات Joyose + Vector</h3>
+              <p>ضبط خصائص com.xiaomi.joyose و HWUI مباشرة</p>
+            </div>
+          </div>
+          <label class="ios-switch">
+            <input type="checkbox" id="toggle-joyose" checked onchange="saveAndRebuild()">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="control-row">
+          <div class="control-info">
+            <div class="icon-circle">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#BF5AF2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+              </svg>
+            </div>
+            <div class="control-text">
+              <h3>قفل حاكم المعالج (Performance Governor)</h3>
+              <p>ضبط جميع أنوية المعالج على أقصى استجابة</p>
+            </div>
+          </div>
+          <label class="ios-switch">
+            <input type="checkbox" id="toggle-gov" checked onchange="saveAndRebuild()">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <button class="overclock-btn" id="oc-btn" onclick="activateMaxOverclock()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+          </svg>
+          <span id="oc-text">كسر حدود تردد النوى وتثبيته 100%</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="panel-script">
+      <div class="glass-card">
+        <div class="section-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="4 17 10 11 4 5"/>
+            <line x1="12" y1="19" x2="20" y2="19"/>
+          </svg>
+          <span>سكريبت التنفيذ الحقيقي (Root / Termux / Vector)</span>
+        </div>
+
+        <div class="code-box" id="script-output"></div>
+
+        <div class="action-buttons three">
+          <button class="secondary-btn" onclick="copyText('script-output', 'تم نسخ أوامر Root بنجاح')">نسخ</button>
+          <button class="secondary-btn primary" onclick="downloadFile('script-output', 'joyose_redmi14c_' + state.fps + 'fps.sh', 'text/x-shellscript')">تحميل .sh</button>
+          <button class="secondary-btn" onclick="downloadRestoreSh()">استعادة الافتراضي</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="panel-github">
+      <div class="glass-card">
+        <div class="section-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/>
+          </svg>
+          <span>مستودع منفصل (يعمل هذا التطبيق فقط ولا يتداخل مع أي تطبيق آخر)</span>
+        </div>
+
+        <div class="input-group">
+          <label>اسم المستودع الجديد (يجب أن يكون جديداً ومنفصلاً)</label>
+          <input class="glass-input" id="gh-repo" value="username/joyose-ultra-redmi14c-only" oninput="updateGitHubFiles()" />
+        </div>
+
+        <div class="code-box" id="gh-output"></div>
+
+        <div class="action-buttons">
+          <button class="secondary-btn" onclick="copyText('gh-output', 'تم نسخ ملف Workflow المعزول')">نسخ الـ Workflow</button>
+          <button class="secondary-btn primary" onclick="downloadFile('gh-output', 'deploy-joyose-only.yml', 'text/yaml')">تحميل .yml</button>
+        </div>
+      </div>
+
+      <div class="glass-card">
+        <div class="section-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          <span>أمر رفع معزول من Termux (ينشئ مجلداً خاصاً فقط)</span>
+        </div>
+        <div class="code-box" id="git-cmd-output"></div>
+        <div class="action-buttons">
+          <button class="secondary-btn primary" style="grid-column: span 2;" onclick="copyText('git-cmd-output', 'تم نسخ أوامر الرفع المعزولة')">نسخ أوامر الرفع المعزول (Termux)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">تم تطبيق الإعدادات بنجاح</div>
+
+  <script>
+    const STORAGE_KEY = 'joyose_ultra_redmi14c_v3_isolated_only';
+    const state = {
+      fps: 120,
+      thermal: true,
+      joyose: true,
+      gov: true,
+      overclock: false,
+      repo: 'username/joyose-ultra-redmi14c-only'
+    };
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (saved && typeof saved === 'object') Object.assign(state, saved);
+      } catch (e) {}
+      document.getElementById('toggle-thermal').checked = !!state.thermal;
+      document.getElementById('toggle-joyose').checked = !!state.joyose;
+      document.getElementById('toggle-gov').checked = !!state.gov;
+      document.getElementById('gh-repo').value = state.repo || 'username/joyose-ultra-redmi14c-only';
+      applyFPSVisual(state.fps);
+      applyOCVisual(state.overclock);
+      buildScript();
+      updateGitHubFiles();
+    }
+
+    function saveAndRebuild() {
+      state.thermal = document.getElementById('toggle-thermal').checked;
+      state.joyose = document.getElementById('toggle-joyose').checked;
+      state.gov = document.getElementById('toggle-gov').checked;
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      buildScript();
+    }
+
+    function switchTab(id, el) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      el.classList.add('active');
+      document.getElementById('panel-' + id).classList.add('active');
+    }
+
+    function applyFPSVisual(fps) {
+      [30, 60, 120].forEach(val => {
+        const btn = document.getElementById('fps-' + val);
+        if (btn) btn.classList.remove('active', 'active-120');
+      });
+      const sel = document.getElementById('fps-' + fps);
+      if (sel) {
+        sel.classList.add('active');
+        if (fps === 120) sel.classList.add('active-120');
+      }
+    }
+
+    function selectFPS(fps) {
+      state.fps = fps;
+      applyFPSVisual(fps);
+      saveAndRebuild();
+      showToast('تم تجهيز فرض تثبيت ' + fps + ' فريم على Joyose');
+    }
+
+    function applyOCVisual(active) {
+      const btn = document.getElementById('oc-btn');
+      const txt = document.getElementById('oc-text');
+      if (active) {
+        btn.classList.add('active');
+        txt.textContent = 'تردد النوى مكسور ومثبت 100% (مفعّل)';
+      } else {
+        btn.classList.remove('active');
+        txt.textContent = 'كسر حدود تردد النوى وتثبيته 100%';
+      }
+    }
+
+    function activateMaxOverclock() {
+      state.overclock = !state.overclock;
+      applyOCVisual(state.overclock);
+      saveAndRebuild();
+      showToast(state.overclock ? 'تم تفعيل أقصى تردد ثابت للنوى' : 'تم إرجاع زر كسر التردد للوضع الجاهز');
+    }
+
+    function buildScript() {
+      let s = '#!/system/bin/sh\n';
+      s += '# Joyose Ultra Engine v3.0 - Redmi 14C (Root + Vector)\n';
+      s += 'if [ "$(id -u)" -ne 0 ]; then echo "[!] Error: Run with su -c"; exit 1; fi\n';
+      s += 'echo "[*] Applying ' + state.fps + ' FPS lock..."\n';
+      s += 'settings put system peak_refresh_rate ' + state.fps + '.0\n';
+      s += 'settings put system min_refresh_rate ' + state.fps + '.0\n';
+      s += 'settings put system user_refresh_rate ' + state.fps + '\n';
+      s += 'setprop persist.vendor.dfps.level ' + state.fps + '\n';
+
+      if (state.joyose) {
+        s += '\n# Sync & Inject into Joyose\n';
+        s += 'am startservice -n com.xiaomi.joyose/.smartop.SmartOpService >/dev/null 2>&1\n';
+        s += 'setprop persist.sys.joyose.fps ' + state.fps + '\n';
+        s += 'setprop debug.hwui.refresh_rate ' + state.fps + '\n';
+      }
+
+      if (state.thermal) {
+        s += '\n# Disable Thermal Throttling\n';
+        s += 'stop thermal-engine >/dev/null 2>&1\n';
+        s += 'stop mi_thermald >/dev/null 2>&1\n';
+        s += 'for z in /sys/class/thermal/thermal_zone*/mode; do echo "disabled" > "$z" 2>/dev/null; done\n';
+      }
+
+      if (state.gov) {
+        s += '\n# Lock CPU Governor to Performance\n';
+        s += 'for g in /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor; do\n';
+        s += '  [ -f "$g" ] && echo "performance" > "$g" 2>/dev/null\n';
+        s += 'done\n';
+      }
+
+      if (state.overclock) {
+        s += '\n# Force Max Hardware CPU Frequency Lock\n';
+        s += 'for cpu in /sys/devices/system/cpu/cpu*/cpufreq; do\n';
+        s += '  MAX=$(cat "$cpu/cpuinfo_max_freq" 2>/dev/null)\n';
+        s += '  if [ -n "$MAX" ]; then\n';
+        s += '    echo "$MAX" > "$cpu/scaling_max_freq" 2>/dev/null\n';
+        s += '    echo "$MAX" > "$cpu/scaling_min_freq" 2>/dev/null\n';
+        s += '  fi\n';
+        s += 'done\n';
+      }
+
+      s += '\necho "[✓] Completed! Active FPS: ' + state.fps + '"\n';
+      document.getElementById('script-output').textContent = s;
+    }
+
+    function downloadRestoreSh() {
+      const r = [
+        '#!/system/bin/sh',
+        '# Restore Safe Defaults - Redmi 14C',
+        'settings delete system min_refresh_rate',
+        'settings put system peak_refresh_rate 120.0',
+        'start thermal-engine >/dev/null 2>&1',
+        'start mi_thermald >/dev/null 2>&1',
+        'for g in /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor; do echo "schedutil" > "$g" 2>/dev/null; done',
+        'echo "[✓] Safe defaults restored."'
+      ].join('\n');
+      const blob = new Blob([r], { type: 'text/x-shellscript;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'restore_redmi14c_safe.sh'; a.click();
+      URL.revokeObjectURL(url);
+      showToast('تم تحميل سكريبت الاستعادة الآمن');
+    }
+
+    function updateGitHubFiles() {
+      const repo = (document.getElementById('gh-repo').value || 'username/joyose-ultra-redmi14c-only').trim();
+      state.repo = repo;
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+
+      const yml = [
+        'name: Deploy Joyose Ultra Engine Only',
+        'on:',
+        '  push:',
+        '    branches: [ "main" ]',
+        '    paths: [ "index.html", ".github/workflows/deploy-joyose-only.yml" ]',
+        '  workflow_dispatch:',
+        'jobs:',
+        '  deploy-isolated-app:',
+        '    runs-on: ubuntu-latest',
+        '    permissions:',
+        '      contents: read',
+        '      pages: write',
+        '      id-token: write',
+        '    steps:',
+        '      - uses: actions/checkout@v4',
+        '      - name: Isolate single app only',
+        '        run: |',
+        '          rm -rf dist && mkdir -p dist',
+        '          cp index.html dist/index.html',
+        '          touch dist/.nojekyll',
+        '      - name: Configure Pages',
+        '        uses: actions/configure-pages@v5',
+        '      - name: Upload Isolated Artifact',
+        '        uses: actions/upload-pages-artifact@v3',
+        '        with:',
+        '          path: "dist"',
+        '      - name: Deploy to GitHub Pages',
+        '        id: deployment',
+        '        uses: actions/deploy-pages@v4'
+      ].join('\n');
+
+      const gitCmd = [
+        '# ينشئ مجلداً جديداً معزولاً ويرفع هذا التطبيق فقط',
+        'rm -rf ~/joyose-only-app && mkdir -p ~/joyose-only-app && cd ~/joyose-only-app',
+        'cp /sdcard/Download/index-v3.html index.html',
+        'mkdir -p .github/workflows',
+        'cp /sdcard/Download/deploy-joyose-only.yml .github/workflows/',
+        'git init',
+        'git add index.html .github/workflows/deploy-joyose-only.yml',
+        'git commit -m "Deploy Joyose Ultra Engine v3.0 Only"',
+        'git branch -M main',
+        'git remote add origin https://github.com/' + repo + '.git',
+        'git push -u origin main --force'
+      ].join('\n');
+
+      document.getElementById('gh-output').textContent = yml;
+      document.getElementById('git-cmd-output').textContent = gitCmd;
+    }
+
+    function copyText(elId, msg) {
+      const text = document.getElementById(elId).textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(msg));
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = text; document.body.appendChild(ta); ta.select();
+        document.execCommand('copy'); ta.remove();
+        showToast(msg);
+      }
+    }
+
+    function downloadFile(elId, filename, mime) {
+      const text = document.getElementById(elId).textContent;
+      const blob = new Blob([text], { type: mime + ';charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename; a.click();
+      URL.revokeObjectURL(url);
+      showToast('تم تحميل ' + filename);
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2600);
+    }
+
+    loadState();
+  </script>
+</body>
+</html>
